@@ -4,7 +4,9 @@
 **RESULTS:   API testing using Postman and screenshots**
 
 
-
+### 📄 Lab Report
+- [🌐 View Live Interactive Lab Report (HTML)](https://it24064-maker.github.io/StudentManagement-REST-API/report.html)
+- [📥 Download Lab Report (PDF)](./Student%20Management%20REST%20API.pdf)
 
 
 

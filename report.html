@@ -1,0 +1,1078 @@
+<title>Student Management REST API</title>
+<meta name="claude:search" content="A three-page A4 university assignment report for a Student Management REST API built with Spring Boot. It contains an introduction, six drawn UML diagrams (use case, class, architecture, two sequence diagrams, activity flowchart), a project tree, an endpoint table, five Postman screenshot slots you can fill with your own images, and a conclusion. Styled for Print and Save as PDF.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout concept: three A4 sheets on a neutral desk. Sheets stay paper-white in both themes
+   because they are meant to be printed; only the desk behind them follows the viewer's theme. */
+:root {
+  --desk: #dde3ea;
+  --desk-ink: #2f3b49;
+  --paper: #ffffff;
+  --ink: #18212c;
+  --muted: #566373;
+  --rule: #c9d2dd;
+  --tint: #f2f5f9;
+  --accent: #0d5aa7;
+  --accent-soft: #e2eefb;
+  --ok: #17703f;
+  --ok-soft: #e0f2e7;
+  --bad: #b0242a;
+  --bad-soft: #fae5e6;
+  --warn: #9a5600;
+  --warn-soft: #fcefd9;
+  --f-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --desk: #11161c; --desk-ink: #aab6c4; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --desk: #11161c; --desk-ink: #aab6c4; color-scheme: dark; }
+
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--desk-ink); font-family: var(--f-sans); }
+
+.desk {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px 32px;
+}
+.hint {
+  max-width: 210mm; margin: 0 auto 14px; font-size: 13px; line-height: 1.5;
+}
+.hint strong { font-weight: 600; }
+
+/* ---------- Sheet ---------- */
+.sheet {
+  width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto 18px;
+  background: var(--paper); color: var(--ink);
+  padding: 10mm 14mm 17mm; position: relative;
+  font-size: 9pt; line-height: 1.45;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.14);
+}
+.sheet h1, .sheet h2, .sheet h3, .sheet p, .sheet ul, .sheet figure { margin: 0; }
+.sheet h2 {
+  display: flex; align-items: center; gap: 8px; font-size: 11.5pt; font-weight: 700;
+  padding-bottom: 4px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; text-wrap: balance;
+}
+.sn {
+  display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 3px;
+  background: var(--accent); color: #fff; font-size: 9.5pt; font-weight: 600;
+  font-variant-numeric: tabular-nums; flex: none;
+}
+.sec + .sec { margin-top: 9px; }
+.foot {
+  position: absolute; left: 14mm; right: 14mm; bottom: 7mm;
+  display: flex; justify-content: space-between; gap: 12px;
+  border-top: 1px solid var(--rule); padding-top: 4px; font-size: 7.5pt; color: var(--muted);
+}
+
+/* ---------- Title block ---------- */
+.title-block { border-top: 4px solid var(--accent); padding-top: 6px; margin-bottom: 8px; }
+.kicker { font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.title-block h1 { font-size: 18pt; line-height: 1.15; font-weight: 700; margin-top: 3px; text-wrap: balance; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 18px; margin-top: 6px; }
+.meta dt { font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 1px 0 0; font-weight: 600; font-size: 9.5pt; }
+
+/* ---------- Intro ---------- */
+.intro { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 16px; }
+.intro h3 { font-size: 9pt; font-weight: 700; color: var(--accent); margin-bottom: 1px; }
+.intro p { font-size: 8.2pt; line-height: 1.38; }
+code, .code { font-family: var(--f-mono); font-size: .92em; }
+
+/* ---------- Diagrams ---------- */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px 14px; align-items: start; }
+.col { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fig svg { border: 1px solid var(--rule); border-radius: 4px; padding: 4px; background: var(--paper); }
+.fig figcaption { font-size: 7.6pt; line-height: 1.3; color: var(--muted); margin-top: 3px; }
+.fig figcaption b { color: var(--ink); font-weight: 600; }
+.wide { margin-top: 8px; max-width: 100%; }
+
+.sv { display: block; width: 100%; height: auto; color: var(--ink); }
+.sv text { fill: var(--ink); font-family: var(--f-sans); font-size: 11px; }
+.sv .m { font-family: var(--f-mono); font-size: 9.5px; }
+.sv .t9 { font-size: 9.5px; }
+.sv .t8 { font-size: 8.5px; }
+.sv .b { font-weight: 600; }
+.sv .i { font-style: italic; }
+.sv text.mu { fill: var(--muted); }
+.sv text.ok { fill: var(--ok); }
+.sv text.bad { fill: var(--bad); }
+.sv text.acc { fill: var(--accent); }
+.sv text.warn { fill: var(--warn); }
+.sv .bx { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+.sv .bd { fill: var(--tint); stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+.sv .hd { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.sv .ln { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.sv .ds { stroke-dasharray: 4 3; }
+.sv .ln.okl { stroke: var(--ok); }
+.sv .ln.badl { stroke: var(--bad); }
+.sv .ll { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.sv .act { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.sv .fr { fill: none; stroke: var(--muted); stroke-width: 1; }
+.sv .tab { fill: var(--tint); stroke: var(--muted); stroke-width: 1; }
+.sv .band { fill: var(--tint); }
+.sv .div { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 3; }
+.sv .c-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+.sv .c-bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.2; }
+.sv .c-post { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.sv .c-get { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+.sv .c-put { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.2; }
+.sv .c-del { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.2; }
+.sv .dot { fill: var(--ink); }
+
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: center; font-size: 7.8pt; line-height: 1.3; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; }
+.legend .legend-h { grid-column: 1 / -1; font-weight: 700; font-size: 8pt; }
+.sc { font-family: var(--f-mono); font-weight: 600; font-size: 7.8pt; padding: 0 5px; border-radius: 3px; border: 1px solid; text-align: center; font-variant-numeric: tabular-nums; }
+.sc.ok { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.sc.bad { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
+
+/* ---------- Project tree ---------- */
+.tree { display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; }
+.tr { display: flex; gap: 6px; align-items: flex-start; padding: 2px 0 2px calc(var(--d, 0) * 13px); min-width: 0; }
+.tr > div { min-width: 0; }
+.tr code { font-size: 7.9pt; font-weight: 500; overflow-wrap: anywhere; }
+.tr p { font-size: 7.6pt; line-height: 1.3; color: var(--muted); }
+.ic { flex: none; width: 11px; height: 9px; margin-top: 3px; border-radius: 1.5px; border: 1.2px solid var(--accent); background: var(--accent-soft); }
+.ic.file { width: 8px; height: 11px; margin: 2px 1.5px 0; background: var(--paper); border-color: var(--muted); }
+.run { margin-top: 8px; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-size: 7.9pt; line-height: 1.4; }
+.run h3 { font-size: 8.4pt; font-weight: 700; margin-bottom: 3px; }
+.run pre { margin: 3px 0 4px; padding: 4px 6px; background: var(--tint); border-radius: 3px; font-family: var(--f-mono); font-size: 7.6pt; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---------- Endpoint table ---------- */
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 7.8pt; line-height: 1.35; min-width: 560px; }
+th { background: var(--ink); color: #fff; text-align: left; font-weight: 600; padding: 4px 6px; font-size: 7.8pt; }
+td { vertical-align: top; padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+td.pl { font-family: var(--f-mono); font-size: 7pt; line-height: 1.35; overflow-wrap: anywhere; }
+td.pl small { display: block; font-family: var(--f-sans); font-size: 7pt; color: var(--muted); margin-bottom: 1px; }
+.mth { display: inline-block; font-family: var(--f-mono); font-weight: 600; font-size: 7.6pt; padding: 1px 5px; border-radius: 3px; border: 1px solid; }
+.mth.post { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+.mth.get { color: var(--ok); background: var(--ok-soft); border-color: var(--ok); }
+.mth.put { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+.mth.delete { color: var(--bad); background: var(--bad-soft); border-color: var(--bad); }
+td.ep { font-family: var(--f-mono); font-size: 7.2pt; white-space: nowrap; }
+.codes { display: flex; flex-wrap: wrap; gap: 2px 3px; }
+
+/* ---------- Screenshot slots ---------- */
+.shots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 8px; }
+.shots figure:nth-child(-n+3) { grid-column: span 2; }
+.shots figure:nth-child(n+4) { grid-column: span 3; }
+.shot {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  height: 38mm; border: 1.5px dashed var(--muted); border-radius: 4px; background: var(--tint);
+  cursor: pointer; position: relative; overflow: hidden; padding: 6px;
+}
+.shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shot img { display: none; max-width: 100%; max-height: 100%; object-fit: contain; }
+.shot.filled { border-style: solid; border-color: var(--rule); background: var(--paper); padding: 2px; }
+.shot.filled img { display: block; }
+.shot.filled .ph { display: none; }
+.ph { display: flex; flex-direction: column; gap: 1px; font-size: 8pt; color: var(--muted); }
+.ph strong { color: var(--ink); font-size: 8.6pt; font-weight: 600; }
+.ph .how { font-size: 7pt; }
+.clr {
+  display: none; position: absolute; top: 3px; right: 3px; font: 600 7pt var(--f-sans);
+  padding: 1px 6px; border-radius: 3px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer;
+}
+.shot.filled .clr { display: block; }
+.shots figcaption { font-size: 7.6pt; line-height: 1.3; color: var(--muted); margin-top: 3px; }
+.shots figcaption b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Conclusion ---------- */
+.concl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 16px; }
+.concl h3 { font-size: 9pt; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+.concl ul { padding-left: 14px; font-size: 8.4pt; line-height: 1.4; }
+.concl li + li { margin-top: 2px; }
+
+@media (max-width: 640px) {
+  .sheet { padding: 20px 16px 52px; min-height: 0; }
+  .foot { left: 16px; right: 16px; }
+  .shots { grid-template-columns: 1fr; }
+  .shots figure:nth-child(n) { grid-column: auto; }
+  .shot { height: 150px; }
+}
+
+@media print {
+  html, body { background: #fff !important; }
+  .desk { padding: 0 !important; }
+  .hint, .no-print, .clr { display: none !important; }
+  .sheet {
+    margin: 0; box-shadow: none; width: 210mm; height: 296mm; min-height: 0; overflow: hidden;
+    break-after: auto; page-break-after: auto; padding: 10mm 14mm 17mm;
+  }
+  .sheet + .sheet { break-before: page; page-break-before: always; }
+  .cols { grid-template-columns: 1fr 1fr; }
+  .intro, .concl { grid-template-columns: 1fr 1fr; }
+  .shots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .shots figure:nth-child(-n+3) { grid-column: span 2; }
+  .shots figure:nth-child(n+4) { grid-column: span 3; }
+  .shot { height: 38mm; }
+  .tbl { overflow: visible; }
+  table { min-width: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+
+<!-- shared arrowheads for every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker>
+    <marker id="ah-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ok)"/></marker>
+    <marker id="ah-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--bad)"/></marker>
+    <marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--accent)"/></marker>
+  </defs>
+</svg>
+
+
+<div class="desk">
+
+
+<!-- ================= COVER PAGE START ================= -->
+<div style="position: relative; width: 210mm; height: 282mm; max-height: 282mm; margin: 0 auto 20px auto; background: #ffffff; font-family: 'Times New Roman', Times, serif; padding: 26px 135px 20px 45px; box-sizing: border-box; text-align: center; page-break-after: always; break-after: page; overflow: hidden;">
+
+  <!-- ডানপাশের তিনটি নীল স্ট্রাইপ -->
+  <div style="position: absolute; top: 0; right: 20px; bottom: 0; display: flex; flex-direction: row; gap: 10px; z-index: 1;">
+    <div style="width: 24px; height: 100%; background-color: #39a0d1;"></div>
+    <div style="width: 40px; height: 100%; background-color: #39a0d1;"></div>
+    <div style="width: 24px; height: 100%; background-color: #39a0d1;"></div>
+  </div>
+
+  <!-- মূল লেখা ও বক্সসমূহ -->
+  <div style="position: relative; z-index: 2;">
+    <div style="font-size: 15.5pt; font-weight: bold; color: #000000; margin-bottom: 6px;">A Project Report</div>
+    <div style="font-size: 15pt; color: #000000; margin-bottom: 8px;">On</div>
+    <div style="font-size: 17.5pt; font-weight: bold; color: #1e569b; margin-bottom: 12px; line-height: 1.3;">“Student Management REST API Using Spring Boot”</div>
+    
+    <div style="font-size: 15pt; color: #000000; margin-bottom: 8px;">For The Course</div>
+    <div style="font-size: 15.5pt; font-weight: bold; color: #000000; margin-bottom: 8px;">“Web &amp; Enterprise Application Development”</div>
+    <div style="font-size: 14.5pt; color: #521d46; margin-bottom: 18px;">Course Code : ICT 3107 &amp; ICT 3108</div>
+
+    <div style="font-size: 14.5pt; font-weight: bold; text-decoration: underline; color: #000000; margin-bottom: 12px;">Submitted By :</div>
+    
+    <!-- রোকছানার নাম ও আইডি বক্স -->
+    <div style="position: relative; width: 400px; margin: 0 auto 24px auto;">
+      <div style="position: absolute; bottom: -9px; left: -24px; right: -24px; height: 22px; border: 2px solid #000000; background: #ffffff; z-index: 1;"></div>
+      <div style="position: relative; z-index: 2; background-color: #1f5a91; color: #ffffff; border: 2px solid #000000; border-radius: 15px; padding: 12px 22px; text-align: left; font-size: 13.5pt; line-height: 1.65;">
+        <div>Name : Most. Roksana Akter</div>
+        <div>ID : IT-24064</div>
+      </div>
+    </div>
+
+    <div style="font-size: 14.5pt; font-weight: bold; text-decoration: underline; color: #000000; margin-bottom: 12px;">Supervised By :</div>
+
+    <!-- সুপারভাইজার স্ক্রল বক্স (Dr. Ziaur Rahman) -->
+    <div style="position: relative; width: 420px; margin: 0 auto 16px auto; border: 2px solid #1c3b29; background: #ffffff; padding: 12px 22px; text-align: left; border-radius: 4px;">
+      <div style="position: absolute; top: -11px; right: -2px; width: 15px; height: 13px; background: #cbd5e1; border: 2px solid #1c3b29; border-radius: 50% 50% 0 0;"></div>
+      <div style="position: absolute; bottom: -11px; left: -13px; width: 15px; height: 22px; background: #ffffff; border: 2px solid #1c3b29; border-radius: 0 0 50% 50%;"></div>
+      <div style="font-size: 14pt; font-weight: bold; color: #000000; margin-bottom: 3px;">Dr. Ziaur Rahman</div>
+      <div style="font-size: 13.5pt; font-weight: bold; color: #000000; margin-bottom: 3px;">Professor</div>
+      <div style="font-size: 13pt; color: #000000;">Dept. of ICT, MBSTU</div>
+    </div>
+
+    <!-- MBSTU লোগো -->
+    <div style="margin: 6px auto 8px auto; width: 112px; height: 102px;">
+      <svg style="width: 112px !important; height: 102px !important; max-width: 112px !important; display: block; margin: 0 auto;" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="mbstuCheck" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="6" fill="#dfb3b0"/>
+            <path d="M 6 0 L 0 0 0 6" fill="none" stroke="#965653" stroke-width="0.7"/>
+          </pattern>
+        </defs>
+        <path d="M80 4 C88 18, 90 30, 80 40 C70 30, 72 18, 80 4 Z" fill="#f7b267" stroke="#d97706" stroke-width="1.2"/>
+        <text x="80" y="29" font-size="12" font-weight="bold" text-anchor="middle" fill="#1e293b">اقرأ</text>
+        <path d="M36 44 Q58 38 80 48 Q102 38 124 44 L128 102 Q104 94 80 106 Q56 94 32 102 Z" fill="#c7c4a8" stroke="#57534e" stroke-width="1.8"/>
+        <path d="M44 54 Q62 49 80 56 Q98 49 116 54 L119 95 Q99 88 80 97 Q61 88 41 95 Z" fill="url(#mbstuCheck)" stroke="#884a47" stroke-width="1.2"/>
+        <g transform="translate(80, 74)">
+          <ellipse cx="0" cy="0" rx="23" ry="7.5" fill="#992b2b" stroke="#ffffff" stroke-width="0.9"/>
+          <ellipse cx="0" cy="0" rx="23" ry="7.5" transform="rotate(60)" fill="#992b2b" stroke="#ffffff" stroke-width="0.9"/>
+          <ellipse cx="0" cy="0" rx="23" ry="7.5" transform="rotate(120)" fill="#992b2b" stroke="#ffffff" stroke-width="0.9"/>
+          <polygon points="0,-7 6,4 -6,4" fill="none" stroke="#ffffff" stroke-width="0.8"/>
+          <polygon points="0,7 6,-4 -6,-4" fill="none" stroke="#ffffff" stroke-width="0.8"/>
+        </g>
+        <path d="M12 96 L24 91 L26 101 Q80 119 134 101 L136 91 L148 96 L142 112 Q80 131 18 112 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <path id="ribbonCurve" d="M 22,107 Q 80,126 138,107" fill="none"/>
+        <text font-size="8.2" font-weight="bold" fill="#0f172a">
+          <textPath href="#ribbonCurve" startOffset="50%" text-anchor="middle">মাওলানা ভাসানী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়</textPath>
+        </text>
+      </svg>
+    </div>
+
+    <!-- বিশ্ববিদ্যালয়ের তথ্য -->
+    <div style="font-size: 14.5pt; font-weight: bold; color: #000000; margin-bottom: 4px;">Mawlana Bhashani Science and Technology University</div>
+    <div style="font-size: 13.5pt; color: #000000; margin-bottom: 4px;">Department of Information and Communication Technology</div>
+    <div style="font-size: 13.5pt; color: #000000;">Santosh, Tangail-1902</div>
+  </div>
+</div>
+<!-- ================= COVER PAGE END ================= -->
+<!-- ================= TABLE OF CONTENTS START ================= -->
+<div style="position: relative; width: 210mm; min-height: 296mm; margin: 0 auto 24px auto; background: #ffffff; font-family: 'Times New Roman', Times, serif; padding: 48px 55px; box-sizing: border-box; box-shadow: 0 4px 20px rgba(0,0,0,0.15); page-break-after: always; break-after: page; color: #0f172a;">
+  
+  <h2 style="text-align: center; font-size: 18pt; font-weight: bold; color: #1e4e8c; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid #1e4e8c; padding-bottom: 10px; margin-bottom: 28px;">Table of Contents</h2>
+
+  <!-- মূল সেকশনসমূহ -->
+  <div style="font-size: 13pt; line-height: 2.1;">
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">1. Introduction</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 01</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">2. System Architecture &amp; UML Diagrams</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 02</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">3. HTTP Status Codes Used by the API</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 03</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">4. Project Structure &amp; Implementation</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 04</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">5. REST API Endpoints &amp; Sample Payloads</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 05</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">6. Postman API Testing Screenshots</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 06</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px dotted #94a3b8;">
+      <span style="font-weight: bold;">7. Conclusion (Learning Outcomes &amp; Future Scope)</span>
+      <span style="font-weight: bold; color: #1e4e8c;">Section 07</span>
+    </div>
+  </div>
+
+  <!-- ডায়াগ্রাম ও ফিগারের তালিকা -->
+  <h3 style="font-size: 14.5pt; font-weight: bold; color: #1e4e8c; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 6px; margin-top: 34px; margin-bottom: 14px;">List of Diagrams &amp; Figures</h3>
+  
+  <div style="font-size: 12pt; line-height: 1.85; color: #1e293b;">
+    <div><strong>Diagram 1:</strong> Architecture &amp; Request Flow Diagram</div>
+    <div><strong>Diagram 2:</strong> Class Diagram (Student Model &amp; StudentController)</div>
+    <div><strong>Diagram 3:</strong> Use Case Diagram (Student Management REST API)</div>
+    <div><strong>Diagram 4:</strong> Sequence Diagram — POST Request (201 Created / 409 Conflict)</div>
+    <div><strong>Diagram 5:</strong> Sequence Diagram — GET &amp; PUT by ID (200 OK / 404 Not Found)</div>
+    <div><strong>Diagram 6:</strong> Activity Diagram — Request Lifecycle</div>
+    <div style="margin-top: 8px;"><strong>Figure 7:</strong> Postman Output — POST /api/students (Add Student, 201 Created)</div>
+    <div><strong>Figure 8:</strong> Postman Output — GET /api/students (All Students, 200 OK)</div>
+    <div><strong>Figure 9:</strong> Postman Output — GET /api/students/101 (One Student, 200 OK)</div>
+    <div><strong>Figure 10:</strong> Postman Output — PUT /api/students/101 (Update Student, 200 OK)</div>
+    <div><strong>Figure 11:</strong> Postman Output — DELETE /api/students/101 (Delete Student, 200 OK)</div>
+  </div>
+
+</div>
+<!-- ================= TABLE OF CONTENTS END ================= -->
+
+  <p class="hint no-print"><strong>To export as PDF:</strong> first add your Postman screenshots in Section 6 (click a box, drop an image on it, or select it and press Ctrl+V). Then use the browser's Print command, choose <em>Save as PDF</em>, paper size A4, margins <em>None</em>, and turn on <em>Background graphics</em>. Screenshots live only in this open page, so print before closing it.</p>
+
+  <!-- ====================== PAGE 1 ====================== -->
+  <article class="sheet" aria-label="Page 1">
+    
+   <section class="sec">
+  <h2><span class="sn">1</span>Introduction</h2>
+  <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 12px;">
+    <div>
+      <h3 style="color: #1e4e8c; font-size: 11.5pt; margin: 0 0 4px 0;">RESTful Web Services</h3>
+      <p style="margin: 0; line-height: 1.6; text-align: justify;">REST is an architectural style in which every resource—here a student—has its own URL and is handled with standard HTTP methods: <code>POST</code> creates, <code>GET</code> reads, <code>PUT</code> updates, and <code>DELETE</code> removes. Data travels as JSON and results are reported with status codes such as 200, 201, 404, and 409.</p>
+    </div>
+    <div>
+      <h3 style="color: #1e4e8c; font-size: 11.5pt; margin: 0 0 4px 0;">Spring Boot</h3>
+      <p style="margin: 0; line-height: 1.6; text-align: justify;">Spring Boot removes most manual configuration. <code>spring-boot-starter-web</code> brings Spring MVC, Jackson, and an embedded Tomcat server, so the API starts from one <code>main()</code> method on port 8080. <code>@RestController</code> maps requests to Java methods and converts objects to JSON.</p>
+    </div>
+    <div>
+      <h3 style="color: #1e4e8c; font-size: 11.5pt; margin: 0 0 4px 0;">Persistent MySQL CRUD Operations</h3>
+      <p style="margin: 0; line-height: 1.6; text-align: justify;">A relational MySQL database (<code>student_db</code>) is connected via Spring Data JPA / JDBC to store student records persistently in the <code>students</code> table. This ensures fast lookups by ID, reliable data storage across server restarts, and complete relational integrity.</p>
+    </div>
+    <div>
+      <h3 style="color: #1e4e8c; font-size: 11.5pt; margin: 0 0 4px 0;">Postman Testing &amp; Database Verification</h3>
+      <p style="margin: 0; line-height: 1.6; text-align: justify;">Postman acts as the client, sending each request with a <code>Content-Type: application/json</code> header and payload while displaying the HTTP status and JSON response. Every endpoint and corresponding database state is verified in Section 6 using Postman and MySQL Workbench.</p>
+    </div>
+  </div>
+</section>
+
+    <section class="sec">
+      <h2><span class="sn">3</span>System Design and UML Diagrams</h2>
+      <div class="cols">
+        <!-- Diagram 1 -->
+        <figure class="fig">
+          <svg class="sv" viewBox="0 0 360 410" role="img" aria-label="Use case diagram. Admin performs add, update, delete, view all and view by id. User performs view all and view by id.">
+            <rect class="bd" x="84" y="8" width="192" height="394" rx="6"/>
+            <text class="b" x="180" y="26" text-anchor="middle">Student Management API</text>
+
+            <ellipse class="bx" cx="180" cy="66" rx="80" ry="25"/>
+            <text class="b" x="180" y="64" text-anchor="middle">Add Student</text>
+            <text class="m mu" x="180" y="77" text-anchor="middle">POST /</text>
+
+            <ellipse class="bx" cx="180" cy="142" rx="80" ry="25"/>
+            <text class="b" x="180" y="140" text-anchor="middle">Update Student</text>
+            <text class="m mu" x="180" y="153" text-anchor="middle">PUT /{id}</text>
+
+            <ellipse class="bx" cx="180" cy="218" rx="80" ry="25"/>
+            <text class="b" x="180" y="216" text-anchor="middle">Delete Student</text>
+            <text class="m mu" x="180" y="229" text-anchor="middle">DELETE /{id}</text>
+
+            <ellipse class="bx" cx="180" cy="294" rx="80" ry="25"/>
+            <text class="b" x="180" y="292" text-anchor="middle">View All Students</text>
+            <text class="m mu" x="180" y="305" text-anchor="middle">GET /</text>
+
+            <ellipse class="bx" cx="180" cy="370" rx="80" ry="25"/>
+            <text class="b" x="180" y="368" text-anchor="middle">View Student by ID</text>
+            <text class="m mu" x="180" y="381" text-anchor="middle">GET /{id}</text>
+
+            <!-- User actor -->
+            <g class="ln">
+              <circle class="bx" cx="36" cy="312" r="6"/>
+              <line x1="36" y1="318" x2="36" y2="339"/>
+              <line x1="26" y1="325" x2="46" y2="325"/>
+              <line x1="36" y1="339" x2="28" y2="355"/>
+              <line x1="36" y1="339" x2="44" y2="355"/>
+            </g>
+            <text class="b" x="36" y="372" text-anchor="middle">User</text>
+            <line class="ln" x1="48" y1="328" x2="101" y2="294"/>
+            <line class="ln" x1="48" y1="332" x2="101" y2="370"/>
+
+            <!-- Admin actor -->
+            <g class="ln">
+              <circle class="bx" cx="324" cy="196" r="6"/>
+              <line x1="324" y1="202" x2="324" y2="223"/>
+              <line x1="314" y1="209" x2="334" y2="209"/>
+              <line x1="324" y1="223" x2="316" y2="239"/>
+              <line x1="324" y1="223" x2="332" y2="239"/>
+            </g>
+            <text class="b" x="324" y="256" text-anchor="middle">Admin</text>
+            <line class="ln" x1="312" y1="211" x2="260" y2="66"/>
+            <line class="ln" x1="312" y1="211" x2="260" y2="142"/>
+            <line class="ln" x1="312" y1="211" x2="260" y2="218"/>
+            <line class="ln" x1="312" y1="211" x2="260" y2="294"/>
+            <line class="ln" x1="312" y1="211" x2="260" y2="370"/>
+          </svg>
+          <figcaption><b>Diagram 1: Use Case Diagram.</b> Admin can perform all five operations and User can only read. The roles are conceptual because this API has no authentication. Paths are relative to <code>/api/students</code>.</figcaption>
+        </figure>
+
+        <!-- Diagram 2 -->
+        <figure class="fig">
+          <svg class="sv" viewBox="0 0 360 410" role="img" aria-label="Class diagram. StudentManagementApplication scans StudentController, which stores zero or more Student objects.">
+            <!-- Application -->
+            <rect class="hd" x="70" y="6" width="220" height="54" rx="2"/>
+            <line class="ln" x1="70" y1="40" x2="290" y2="40"/>
+            <text class="m mu t8" x="180" y="19" text-anchor="middle">«SpringBootApplication»</text>
+            <text class="b" x="180" y="33" text-anchor="middle" style="font-size:10.5px">StudentManagementApplication</text>
+            <text class="m" x="78" y="53">+ main(String[] args) : void</text>
+
+            <line class="ln ds" x1="180" y1="60" x2="180" y2="84" marker-end="url(#ah)"/>
+            <text class="t9 i mu" x="190" y="76">component scan</text>
+
+            <!-- Controller -->
+            <rect class="bx" x="10" y="86" width="340" height="140" rx="2"/>
+            <rect class="hd" x="10" y="86" width="340" height="44" rx="2"/>
+            <line class="ln" x1="10" y1="152" x2="350" y2="152"/>
+            <text class="m mu t8" x="180" y="100" text-anchor="middle">«RestController»</text>
+            <text class="b" x="180" y="114" text-anchor="middle">StudentController</text>
+            <text class="m mu t8" x="180" y="125" text-anchor="middle">@RequestMapping("/api/students")</text>
+            <text class="m" x="18" y="145">- studentStore : Map&lt;Integer, Student&gt;</text>
+            <text class="m" x="18" y="166">+ addStudent(Student) : ResponseEntity&lt;?&gt;</text>
+            <text class="m" x="18" y="179">+ getAllStudents() : ResponseEntity&lt;List&lt;Student&gt;&gt;</text>
+            <text class="m" x="18" y="192">+ getStudentById(Integer) : ResponseEntity&lt;?&gt;</text>
+            <text class="m" x="18" y="205">+ updateStudent(Integer, Student) : ResponseEntity&lt;?&gt;</text>
+            <text class="m" x="18" y="218">+ deleteStudent(Integer) : ResponseEntity&lt;?&gt;</text>
+
+            <!-- aggregation Controller -> Student -->
+            <polygon class="bx" points="180,226 173,235 180,244 187,235"/>
+            <line class="ln" x1="180" y1="244" x2="180" y2="260" marker-end="url(#ah)"/>
+            <text class="t9 i mu" x="192" y="256">stores 0..*</text>
+
+            <!-- Student -->
+            <rect class="bx" x="10" y="262" width="340" height="140" rx="2"/>
+            <rect class="hd" x="10" y="262" width="340" height="22" rx="2"/>
+            <line class="ln" x1="10" y1="358" x2="350" y2="358"/>
+            <text class="b" x="180" y="277" text-anchor="middle">Student</text>
+            <text class="m" x="18" y="298">- id : Integer</text>
+            <text class="m" x="18" y="311">- name : String</text>
+            <text class="m" x="18" y="324">- email : String</text>
+            <text class="m" x="18" y="337">- department : String</text>
+            <text class="m" x="18" y="350">- semester : String</text>
+            <text class="m" x="18" y="372">+ Student()</text>
+            <text class="m" x="18" y="385">+ Student(id, name, email, department, semester)</text>
+            <text class="m" x="18" y="398">+ getters and setters for all five attributes</text>
+          </svg>
+          <figcaption><b>Diagram 2: Class Diagram.</b> The application class scans and registers <code>StudentController</code>, which keeps a map of <code>Student</code> objects keyed by id.</figcaption>
+        </figure>
+      </div>
+
+      <!-- Diagram 3 -->
+      <figure class="fig wide">
+        <svg class="sv" viewBox="0 0 740 150" role="img" aria-label="Architecture diagram. Postman sends an HTTP request to the DispatcherServlet, which routes it to StudentController, which reads and writes an in-memory map. A JSON response with a status code returns to the client.">
+          <rect class="bd" x="190" y="12" width="548" height="108" rx="6"/>
+          <text class="m mu t9" x="200" y="28">Spring Boot application · embedded Tomcat · localhost:8080</text>
+
+          <rect class="hd" x="10" y="44" width="120" height="56" rx="4"/>
+          <text class="b" x="70" y="68" text-anchor="middle">Client</text>
+          <text class="mu" x="70" y="84" text-anchor="middle">Postman</text>
+
+          <rect class="bx" x="202" y="44" width="130" height="56" rx="4"/>
+          <text class="b" x="267" y="68" text-anchor="middle">DispatcherServlet</text>
+          <text class="mu t9" x="267" y="84" text-anchor="middle">matches URL + method</text>
+
+          <rect class="hd" x="404" y="44" width="150" height="56" rx="4"/>
+          <text class="b" x="479" y="68" text-anchor="middle">StudentController</text>
+          <text class="m mu t9" x="479" y="84" text-anchor="middle">@RestController</text>
+
+          <rect class="bx" x="622" y="44" width="112" height="56" rx="4"/>
+          <text class="b" x="678" y="68" text-anchor="middle">In-Memory Store</text>
+          <text class="m mu t9" x="678" y="84" text-anchor="middle">LinkedHashMap</text>
+
+          <line class="ln" x1="132" y1="72" x2="200" y2="72" marker-end="url(#ah)"/>
+          <text class="t9" x="166" y="65" text-anchor="middle">HTTP Request</text>
+          <text class="t9 mu" x="166" y="87" text-anchor="middle">JSON body</text>
+
+          <line class="ln" x1="334" y1="72" x2="402" y2="72" marker-end="url(#ah)"/>
+          <text class="t9" x="368" y="65" text-anchor="middle">routes to</text>
+          <text class="t9 mu" x="368" y="87" text-anchor="middle">handler</text>
+
+          <line class="ln" x1="556" y1="72" x2="620" y2="72" marker-end="url(#ah)"/>
+          <text class="t9" x="588" y="65" text-anchor="middle">read / write</text>
+
+          <path class="ln ds acc" d="M479 100 V138 H70 V102" marker-end="url(#ah-acc)" style="stroke:var(--accent)"/>
+          <text class="t9 acc b" x="275" y="132" text-anchor="middle">JSON Response + HTTP status (200 / 201 / 404)</text>
+        </svg>
+        <figcaption><b>Diagram 3: REST API System Architecture.</b> Request in through Tomcat and the DispatcherServlet, map read or write in the controller, JSON and a status code back to Postman.</figcaption>
+      </figure>
+    </section>
+
+    <div class="foot"><span>Student Management REST API Using Spring Boot · ICT 3107 &amp; ICT 3108</span><span>Most. Roksana Akter · Page 1 of 3</span></div>
+  </article>
+
+  <!-- ====================== PAGE 2 ====================== -->
+  <article class="sheet" aria-label="Page 2">
+    <section class="sec">
+      <div class="cols">
+        <!-- Diagram 4 -->
+        <div class="col">
+          <figure class="fig">
+            <svg class="sv" viewBox="0 0 360 360" role="img" aria-label="Sequence diagram for POST. The client posts JSON, the controller checks the map for the id. If it exists the controller returns 409 Conflict, otherwise it puts the student in the map and returns 201 Created.">
+              <rect class="hd" x="0" y="8" width="110" height="30" rx="3"/>
+              <rect class="hd" x="120" y="8" width="120" height="30" rx="3"/>
+              <rect class="hd" x="250" y="8" width="110" height="30" rx="3"/>
+              <text class="b t9" x="55" y="27" text-anchor="middle">Client (Postman)</text>
+              <text class="b t9" x="180" y="27" text-anchor="middle">StudentController</text>
+              <text class="b t9" x="305" y="27" text-anchor="middle">studentStore (Map)</text>
+              <line class="ll" x1="55" y1="38" x2="55" y2="352"/>
+              <line class="ll" x1="180" y1="38" x2="180" y2="352"/>
+              <line class="ll" x1="305" y1="38" x2="305" y2="352"/>
+              <rect class="act" x="175" y="60" width="10" height="266"/>
+              <rect class="act" x="300" y="102" width="10" height="28"/>
+              <rect class="act" x="300" y="240" width="10" height="36"/>
+
+              <line class="ln" x1="55" y1="64" x2="174" y2="64" marker-end="url(#ah)"/>
+              <text class="t9 b" x="115" y="58" text-anchor="middle">POST /api/students</text>
+              <text class="m mu t8" x="115" y="77" text-anchor="middle">{ JSON body }</text>
+
+              <line class="ln" x1="186" y1="108" x2="299" y2="108" marker-end="url(#ah)"/>
+              <text class="m t8" x="242" y="102" text-anchor="middle">containsKey(id)</text>
+              <line class="ln ds" x1="299" y1="128" x2="186" y2="128" marker-end="url(#ah)"/>
+              <text class="m t8" x="242" y="122" text-anchor="middle">true / false</text>
+
+              <rect class="fr" x="8" y="146" width="344" height="198"/>
+              <polygon class="tab" points="8,146 44,146 44,158 38,164 8,164"/>
+              <text class="b t9" x="14" y="158">alt</text>
+              <text class="t9 i" x="52" y="158">[id already exists]</text>
+
+              <line class="ln ds badl" x1="174" y1="184" x2="56" y2="184" marker-end="url(#ah-bad)"/>
+              <text class="t9 b bad" x="115" y="178" text-anchor="middle">409 Conflict</text>
+              <text class="m mu t8" x="115" y="197" text-anchor="middle">{ message }</text>
+
+              <line class="div" x1="8" y1="214" x2="352" y2="214"/>
+              <text class="t9 i" x="14" y="228">[new id]</text>
+
+              <line class="ln" x1="186" y1="252" x2="299" y2="252" marker-end="url(#ah)"/>
+              <text class="m t8" x="242" y="246" text-anchor="middle">put(id, student)</text>
+              <line class="ln ds" x1="299" y1="274" x2="186" y2="274" marker-end="url(#ah)"/>
+              <text class="m t8" x="242" y="268" text-anchor="middle">stored</text>
+
+              <line class="ln ds okl" x1="174" y1="312" x2="56" y2="312" marker-end="url(#ah-ok)"/>
+              <text class="t9 b ok" x="115" y="306" text-anchor="middle">201 Created</text>
+              <text class="m mu t8" x="115" y="325" text-anchor="middle">{ saved Student }</text>
+            </svg>
+            <figcaption><b>Diagram 4: Sequence Diagram, POST request.</b> The controller checks the map first. A free id is stored and answered with 201 Created, and a duplicate id is answered with 409 Conflict.</figcaption>
+          </figure>
+          <div class="legend" aria-label="Status codes used">
+            <div class="legend-h">HTTP status codes used by the API</div>
+            <span class="sc ok">200</span><span>OK: read, update or delete succeeded</span>
+            <span class="sc ok">201</span><span>Created: new student stored (POST)</span>
+            <span class="sc bad">404</span><span>Not Found: no student has that id</span>
+            <span class="sc bad">409</span><span>Conflict: POST used an id that already exists</span>
+          </div>
+        </div>
+
+        <!-- Diagram 5 -->
+        <figure class="fig">
+          <svg class="sv" viewBox="0 0 360 450" role="img" aria-label="Sequence diagram for GET by id and PUT by id. Each has a found path returning 200 OK and a not found path returning 404 Not Found.">
+            <rect class="hd" x="0" y="8" width="110" height="30" rx="3"/>
+            <rect class="hd" x="120" y="8" width="120" height="30" rx="3"/>
+            <rect class="hd" x="250" y="8" width="110" height="30" rx="3"/>
+            <text class="b t9" x="55" y="27" text-anchor="middle">Client (Postman)</text>
+            <text class="b t9" x="180" y="27" text-anchor="middle">StudentController</text>
+            <text class="b t9" x="305" y="27" text-anchor="middle">studentStore (Map)</text>
+            <line class="ll" x1="55" y1="38" x2="55" y2="440"/>
+            <line class="ll" x1="180" y1="38" x2="180" y2="440"/>
+            <line class="ll" x1="305" y1="38" x2="305" y2="440"/>
+
+            <!-- Part A: GET -->
+            <rect class="band" x="0" y="44" width="360" height="15"/>
+            <text class="m b t9" x="8" y="55">A. GET /api/students/{id}</text>
+            <rect class="act" x="175" y="68" width="10" height="148"/>
+            <rect class="act" x="300" y="90" width="10" height="28"/>
+            <line class="ln" x1="55" y1="76" x2="174" y2="76" marker-end="url(#ah)"/>
+            <text class="t9" x="115" y="70" text-anchor="middle">GET /api/students/{id}</text>
+            <line class="ln" x1="186" y1="96" x2="299" y2="96" marker-end="url(#ah)"/>
+            <text class="m t8" x="242" y="90" text-anchor="middle">get(id)</text>
+            <line class="ln ds" x1="299" y1="116" x2="186" y2="116" marker-end="url(#ah)"/>
+            <text class="m t8" x="242" y="111" text-anchor="middle">Student or null</text>
+
+            <rect class="fr" x="8" y="124" width="344" height="98"/>
+            <polygon class="tab" points="8,124 44,124 44,136 38,142 8,142"/>
+            <text class="b t9" x="14" y="135">alt</text>
+            <text class="t9 i" x="52" y="135">[student found]</text>
+            <line class="ln ds okl" x1="174" y1="160" x2="56" y2="160" marker-end="url(#ah-ok)"/>
+            <text class="t9 b ok" x="115" y="154" text-anchor="middle">200 OK + Student</text>
+            <line class="div" x1="8" y1="174" x2="352" y2="174"/>
+            <text class="t9 i" x="14" y="187">[not found]</text>
+            <line class="ln ds badl" x1="174" y1="208" x2="56" y2="208" marker-end="url(#ah-bad)"/>
+            <text class="t9 b bad" x="115" y="202" text-anchor="middle">404 Not Found</text>
+
+            <!-- Part B: PUT -->
+            <rect class="band" x="0" y="232" width="360" height="15"/>
+            <text class="m b t9" x="8" y="243">B. PUT /api/students/{id}</text>
+            <rect class="act" x="175" y="256" width="10" height="174"/>
+            <rect class="act" x="300" y="278" width="10" height="28"/>
+            <line class="ln" x1="55" y1="266" x2="174" y2="266" marker-end="url(#ah)"/>
+            <text class="t9" x="115" y="260" text-anchor="middle">PUT /api/students/{id}</text>
+            <line class="ln" x1="186" y1="286" x2="299" y2="286" marker-end="url(#ah)"/>
+            <text class="m t8" x="242" y="280" text-anchor="middle">get(id)</text>
+            <line class="ln ds" x1="299" y1="306" x2="186" y2="306" marker-end="url(#ah)"/>
+            <text class="m t8" x="242" y="301" text-anchor="middle">Student or null</text>
+
+            <rect class="fr" x="8" y="316" width="344" height="120"/>
+            <polygon class="tab" points="8,316 44,316 44,328 38,334 8,334"/>
+            <text class="b t9" x="14" y="327">alt</text>
+            <text class="t9 i" x="52" y="327">[student found]</text>
+            <path class="ln" d="M186 342 H214 V358 H188" marker-end="url(#ah)"/>
+            <text class="m t8" x="222" y="354">apply setters</text>
+            <line class="ln ds okl" x1="174" y1="382" x2="56" y2="382" marker-end="url(#ah-ok)"/>
+            <text class="t9 b ok" x="115" y="376" text-anchor="middle">200 OK + Student</text>
+            <line class="div" x1="8" y1="398" x2="352" y2="398"/>
+            <text class="t9 i" x="14" y="411">[not found]</text>
+            <line class="ln ds badl" x1="174" y1="426" x2="56" y2="426" marker-end="url(#ah-bad)"/>
+            <text class="t9 b bad" x="115" y="420" text-anchor="middle">404 Not Found</text>
+          </svg>
+          <figcaption><b>Diagram 5: Sequence Diagram, GET and PUT by ID.</b> Both operations first look the id up in the map. A hit returns 200 OK with the student (PUT updates the fields first), and a miss returns 404 Not Found.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="cols">
+        <!-- Diagram 6 -->
+        <figure class="fig">
+          <svg class="sv" viewBox="0 0 360 396" role="img" aria-label="Activity diagram. An incoming HTTP request goes to the DispatcherServlet, which branches to POST, GET, PUT or DELETE handling. Each branch ends with a 200, 201, 404 or 409 status, and the controller returns a ResponseEntity.">
+            <circle class="dot" cx="180" cy="10" r="5"/>
+            <rect class="bx" x="100" y="20" width="160" height="26" rx="13"/>
+            <text class="b t9" x="180" y="37" text-anchor="middle">Incoming HTTP request</text>
+            <line class="ln" x1="180" y1="46" x2="180" y2="59" marker-end="url(#ah)"/>
+            <rect class="hd" x="90" y="60" width="180" height="34" rx="4"/>
+            <text class="b t9" x="180" y="74" text-anchor="middle">DispatcherServlet</text>
+            <text class="mu t8" x="180" y="87" text-anchor="middle">matches HTTP method + URL</text>
+
+            <line class="ln" x1="180" y1="94" x2="180" y2="110"/>
+            <line class="ln" x1="45" y1="110" x2="315" y2="110"/>
+            <path class="ln" d="M45 110 V123" marker-end="url(#ah)"/>
+            <path class="ln" d="M135 110 V123" marker-end="url(#ah)"/>
+            <path class="ln" d="M225 110 V123" marker-end="url(#ah)"/>
+            <path class="ln" d="M315 110 V123" marker-end="url(#ah)"/>
+
+            <!-- method chips -->
+            <rect class="c-post" x="9" y="124" width="72" height="20" rx="10"/>
+            <text class="b acc" x="45" y="138" text-anchor="middle">POST</text>
+            <rect class="c-get" x="99" y="124" width="72" height="20" rx="10"/>
+            <text class="b ok" x="135" y="138" text-anchor="middle">GET</text>
+            <rect class="c-put" x="189" y="124" width="72" height="20" rx="10"/>
+            <text class="b warn" x="225" y="138" text-anchor="middle">PUT</text>
+            <rect class="c-del" x="279" y="124" width="72" height="20" rx="10"/>
+            <text class="b bad" x="315" y="138" text-anchor="middle">DELETE</text>
+
+            <line class="ln" x1="45" y1="144" x2="45" y2="157" marker-end="url(#ah)"/>
+            <line class="ln" x1="135" y1="144" x2="135" y2="157" marker-end="url(#ah)"/>
+            <line class="ln" x1="225" y1="144" x2="225" y2="157" marker-end="url(#ah)"/>
+            <line class="ln" x1="315" y1="144" x2="315" y2="157" marker-end="url(#ah)"/>
+
+            <!-- process steps -->
+            <rect class="bx" x="7" y="158" width="76" height="32" rx="4"/>
+            <text class="t8" x="45" y="171" text-anchor="middle">Read JSON</text>
+            <text class="t8" x="45" y="183" text-anchor="middle">request body</text>
+            <rect class="bx" x="97" y="158" width="76" height="32" rx="4"/>
+            <text class="t8" x="135" y="171" text-anchor="middle">get(id) or</text>
+            <text class="t8" x="135" y="183" text-anchor="middle">list all</text>
+            <rect class="bx" x="187" y="158" width="76" height="32" rx="4"/>
+            <text class="t8" x="225" y="171" text-anchor="middle">get(id) +</text>
+            <text class="t8" x="225" y="183" text-anchor="middle">read JSON</text>
+            <rect class="bx" x="277" y="158" width="76" height="32" rx="4"/>
+            <text class="t8" x="315" y="171" text-anchor="middle">store</text>
+            <text class="t8" x="315" y="183" text-anchor="middle">.remove(id)</text>
+
+            <line class="ln" x1="45" y1="190" x2="45" y2="205" marker-end="url(#ah)"/>
+            <line class="ln" x1="135" y1="190" x2="135" y2="205" marker-end="url(#ah)"/>
+            <line class="ln" x1="225" y1="190" x2="225" y2="205" marker-end="url(#ah)"/>
+            <line class="ln" x1="315" y1="190" x2="315" y2="205" marker-end="url(#ah)"/>
+
+            <!-- decisions -->
+            <polygon class="bx" points="45,206 85,228 45,250 5,228"/>
+            <text class="t8" x="45" y="226" text-anchor="middle">id</text>
+            <text class="t8" x="45" y="237" text-anchor="middle">exists?</text>
+            <polygon class="bx" points="135,206 175,228 135,250 95,228"/>
+            <text class="t8" x="135" y="231" text-anchor="middle">found?</text>
+            <polygon class="bx" points="225,206 265,228 225,250 185,228"/>
+            <text class="t8" x="225" y="231" text-anchor="middle">found?</text>
+            <polygon class="bx" points="315,206 355,228 315,250 275,228"/>
+            <text class="t8" x="315" y="231" text-anchor="middle">removed?</text>
+
+            <!-- branches -->
+            <line class="ln" x1="25" y1="239" x2="24" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="65" y1="239" x2="66" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="115" y1="239" x2="114" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="155" y1="239" x2="156" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="205" y1="239" x2="204" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="245" y1="239" x2="246" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="295" y1="239" x2="294" y2="273" marker-end="url(#ah)"/>
+            <line class="ln" x1="335" y1="239" x2="336" y2="273" marker-end="url(#ah)"/>
+            <text class="mu t8 i" x="21" y="262" text-anchor="end">yes</text>
+            <text class="mu t8 i" x="69" y="262">no</text>
+            <text class="mu t8 i" x="111" y="262" text-anchor="end">yes</text>
+            <text class="mu t8 i" x="159" y="262">no</text>
+            <text class="mu t8 i" x="201" y="262" text-anchor="end">yes</text>
+            <text class="mu t8 i" x="249" y="262">no</text>
+            <text class="mu t8 i" x="291" y="262" text-anchor="end">yes</text>
+            <text class="mu t8 i" x="339" y="262">no</text>
+
+            <!-- outcome chips -->
+            <rect class="c-bad" x="5" y="274" width="38" height="22" rx="3"/>
+            <text class="b bad" x="24" y="289" text-anchor="middle">409</text>
+            <rect class="c-ok" x="47" y="274" width="38" height="22" rx="3"/>
+            <text class="b ok" x="66" y="289" text-anchor="middle">201</text>
+
+            <rect class="c-ok" x="95" y="274" width="38" height="22" rx="3"/>
+            <text class="b ok" x="114" y="289" text-anchor="middle">200</text>
+            <rect class="c-bad" x="137" y="274" width="38" height="22" rx="3"/>
+            <text class="b bad" x="156" y="289" text-anchor="middle">404</text>
+
+            <rect class="c-ok" x="185" y="274" width="38" height="22" rx="3"/>
+            <text class="b ok" x="204" y="289" text-anchor="middle">200</text>
+            <rect class="c-bad" x="227" y="274" width="38" height="22" rx="3"/>
+            <text class="b bad" x="246" y="289" text-anchor="middle">404</text>
+
+            <rect class="c-ok" x="275" y="274" width="38" height="22" rx="3"/>
+            <text class="b ok" x="294" y="289" text-anchor="middle">200</text>
+            <rect class="c-bad" x="317" y="274" width="38" height="22" rx="3"/>
+            <text class="b bad" x="336" y="289" text-anchor="middle">404</text>
+
+            <!-- merge -->
+            <path class="ln" d="M24 296 V310 M66 296 V310 M114 296 V310 M156 296 V310 M204 296 V310 M246 296 V310 M294 296 V310 M336 296 V310 M24 310 H336"/>
+            <line class="ln" x1="180" y1="310" x2="180" y2="325" marker-end="url(#ah)"/>
+            <rect class="hd" x="20" y="326" width="320" height="30" rx="4"/>
+            <text class="b t9" x="180" y="345" text-anchor="middle">ResponseEntity: status code + JSON body</text>
+            <line class="ln" x1="180" y1="356" x2="180" y2="370" marker-end="url(#ah)"/>
+            <circle class="bx" cx="180" cy="380" r="8"/>
+            <circle class="dot" cx="180" cy="380" r="4.5"/>
+          </svg>
+          <figcaption><b>Diagram 6: Activity Diagram, request lifecycle.</b> The DispatcherServlet picks the handler by method and URL. Each handler ends in a status code, and GET without an id returns the whole list with 200.</figcaption>
+        </figure>
+
+        <!-- Section 4 -->
+        <div class="col">
+          <section>
+            <h2><span class="sn">4</span>Project Structure</h2>
+            <div class="tree">
+              <div class="tr" style="--d:0"><i class="ic"></i><div><code>student-management/</code><p>Maven project root.</p></div></div>
+              <div class="tr" style="--d:1"><i class="ic file"></i><div><code>pom.xml</code><p>Maven build file: Spring Boot 3.3.5 parent, Java 17 and the <code>spring-boot-starter-web</code> dependency.</p></div></div>
+              <div class="tr" style="--d:1"><i class="ic"></i><div><code>src/main/java/com/example/studentmanagement/</code></div></div>
+              <div class="tr" style="--d:2"><i class="ic file"></i><div><code>StudentManagementApplication.java</code><p>Entry point. <code>@SpringBootApplication</code> starts Tomcat on port 8080.</p></div></div>
+              <div class="tr" style="--d:2"><i class="ic"></i><div><code>model/</code></div></div>
+              <div class="tr" style="--d:3"><i class="ic file"></i><div><code>Student.java</code><p>POJO with id, name, email, department and semester, plus constructors, getters and setters.</p></div></div>
+              <div class="tr" style="--d:2"><i class="ic"></i><div><code>controller/</code></div></div>
+              <div class="tr" style="--d:3"><i class="ic file"></i><div><code>StudentController.java</code><p><code>@RestController</code> with the five CRUD endpoints and the in-memory map.</p></div></div>
+              <div class="tr" style="--d:1"><i class="ic"></i><div><code>src/main/resources/</code></div></div>
+              <div class="tr" style="--d:2"><i class="ic file"></i><div><code>application.properties</code><p>Application name and <code>server.port=8080</code>.</p></div></div>
+            </div>
+            <div class="run">
+              <h3>Run and test</h3>
+              <pre>mvn spring-boot:run</pre>
+              Base URL: <code>http://localhost:8080/api/students</code><br>
+              For POST and PUT, set the header <code>Content-Type: application/json</code> and send the body as raw JSON.
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <div class="foot"><span>Student Management REST API Using Spring Boot · ICT 3107 &amp; ICT 3108</span><span>Most. Roksana Akter · Page 2 of 3</span></div>
+  </article>
+
+  <!-- ====================== PAGE 3 ====================== -->
+  <article class="sheet" aria-label="Page 3">
+    <section class="sec">
+      <h2><span class="sn">5</span>API Endpoint Descriptions</h2>
+      <div class="tbl">
+        <table>
+          <thead>
+            <tr><th style="width:10%">Method</th><th style="width:21%">Endpoint</th><th style="width:17%">Description</th><th style="width:14%">Status codes</th><th>Sample JSON payload</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mth post">POST</span></td>
+              <td class="ep">/api/students</td>
+              <td>Add a new student. The id must be unique.</td>
+              <td><div class="codes"><span class="sc ok">201</span><span class="sc bad">409</span><span class="sc bad">400</span></div>201 Created, 409 duplicate id, 400 id missing</td>
+              <td class="pl"><small>Request body</small>{"id":101,"name":"Rahim Ahmed","email":"rahim@gmail.com","department":"CSE","semester":"5th"}</td>
+            </tr>
+            <tr>
+              <td><span class="mth get">GET</span></td>
+              <td class="ep">/api/students</td>
+              <td>Get all students. Returns an empty list when none exist.</td>
+              <td><div class="codes"><span class="sc ok">200</span></div>200 OK</td>
+              <td class="pl"><small>Response body</small>[{"id":101,"name":"Rahim Ahmed","email":"rahim@gmail.com","department":"CSE","semester":"5th"}]</td>
+            </tr>
+            <tr>
+              <td><span class="mth get">GET</span></td>
+              <td class="ep">/api/students/{id}</td>
+              <td>Get one student by id.</td>
+              <td><div class="codes"><span class="sc ok">200</span><span class="sc bad">404</span></div>200 OK, 404 Not Found</td>
+              <td class="pl"><small>Response body (404 case)</small>{"message":"Student not found with id 999"}</td>
+            </tr>
+            <tr>
+              <td><span class="mth put">PUT</span></td>
+              <td class="ep">/api/students/{id}</td>
+              <td>Update name, email, department and semester of an existing student.</td>
+              <td><div class="codes"><span class="sc ok">200</span><span class="sc bad">404</span></div>200 OK, 404 Not Found</td>
+              <td class="pl"><small>Request body</small>{"name":"Rahim Ahmed","email":"rahim.ahmed@gmail.com","department":"CSE","semester":"6th"}</td>
+            </tr>
+            <tr>
+              <td><span class="mth delete">DELETE</span></td>
+              <td class="ep">/api/students/{id}</td>
+              <td>Delete a student by id.</td>
+              <td><div class="codes"><span class="sc ok">200</span><span class="sc bad">404</span></div>200 OK, 404 Not Found</td>
+              <td class="pl"><small>Response body</small>{"message":"Student with id 101 deleted successfully"}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="sn">6</span>Postman API Testing Screenshots</h2>
+      <div class="shots">
+        <figure>
+          <label class="shot" tabindex="0"><input type="file" accept="image/*" hidden><span class="ph"><strong>POST screenshot</strong><span>Paste Postman image here</span><span class="how no-print">Click, drop an image or press Ctrl+V</span></span><img alt="Postman screenshot: POST add student"><button type="button" class="clr no-print">Clear</button></label>
+          <figcaption><b>Figure 7.</b> POST <code>/api/students</code>: add student, 201 Created.</figcaption>
+        </figure>
+        <figure>
+          <label class="shot" tabindex="0"><input type="file" accept="image/*" hidden><span class="ph"><strong>GET All screenshot</strong><span>Paste Postman image here</span><span class="how no-print">Click, drop an image or press Ctrl+V</span></span><img alt="Postman screenshot: GET all students"><button type="button" class="clr no-print">Clear</button></label>
+          <figcaption><b>Figure 8.</b> GET <code>/api/students</code>: all students, 200 OK.</figcaption>
+        </figure>
+        <figure>
+          <label class="shot" tabindex="0"><input type="file" accept="image/*" hidden><span class="ph"><strong>GET by ID screenshot</strong><span>Paste Postman image here</span><span class="how no-print">Click, drop an image or press Ctrl+V</span></span><img alt="Postman screenshot: GET student by id"><button type="button" class="clr no-print">Clear</button></label>
+          <figcaption><b>Figure 9.</b> GET <code>/api/students/101</code>: one student, 200 OK.</figcaption>
+        </figure>
+        <figure>
+          <label class="shot" tabindex="0"><input type="file" accept="image/*" hidden><span class="ph"><strong>PUT screenshot</strong><span>Paste Postman image here</span><span class="how no-print">Click, drop an image or press Ctrl+V</span></span><img alt="Postman screenshot: PUT update student"><button type="button" class="clr no-print">Clear</button></label>
+          <figcaption><b>Figure 10.</b> PUT <code>/api/students/101</code>: update student, 200 OK.</figcaption>
+        </figure>
+        <figure>
+          <label class="shot" tabindex="0"><input type="file" accept="image/*" hidden><span class="ph"><strong>DELETE screenshot</strong><span>Paste Postman image here</span><span class="how no-print">Click, drop an image or press Ctrl+V</span></span><img alt="Postman screenshot: DELETE student"><button type="button" class="clr no-print">Clear</button></label>
+          <figcaption><b>Figure 11.</b> DELETE <code>/api/students/101</code>: delete student, 200 OK.</figcaption>
+
+
+<figure>
+  <label class="shot" tabindex="0"><input type="file" accept="image/*" hidden><span class="ph"><strong>MySQL Database screenshot</strong><span>Paste MySQL Workbench image here</span><span class="how no-print">Click, drop an image or press Ctrl+V</span></span><img alt="MySQL Database Table screenshot"><button type="button" class="clr no-print">Clear</button></label>
+  <figcaption><b>Figure 12.</b> MySQL Workbench database verification: <code>SELECT * FROM students;</code> in <code>student_db</code>.</figcaption>
+</figure>
+
+        </figure>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="sn">7</span>Conclusion</h2>
+      <div class="concl">
+        <div>
+          <h3>Learning outcomes</h3>
+          <ul>
+            <li>Built a REST API with <code>@RestController</code> and <code>@RequestMapping("/api/students")</code>.</li>
+            <li>Mapped HTTP methods with <code>@PostMapping</code>, <code>@GetMapping</code>, <code>@PutMapping</code> and <code>@DeleteMapping</code>, reading input through <code>@PathVariable</code> and <code>@RequestBody</code>.</li>
+            <li>Returned correct status codes (200, 201, 404, 409) with <code>ResponseEntity</code>.</li>
+            <li>Practised in-memory CRUD with a <code>LinkedHashMap</code>.</li>
+            <li>Tested every endpoint with Postman using JSON requests and responses.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Future scope</h3>
+          <ul>
+            <li>Replace the map with MySQL using Spring Data JPA (<code>@Entity</code>, <code>JpaRepository</code>) so data survives restarts.</li>
+            <li>Add input validation (<code>@Valid</code>) and a global handler with <code>@RestControllerAdvice</code>.</li>
+            <li>Separate service and DTO layers, and add pagination and search.</li>
+            <li>Secure the API with Spring Security so Admin and User roles are enforced, and document it with Swagger/OpenAPI.</li>
+          </ul>
+        </div>
+      </div>
+
+<!-- ================= FINAL CONCLUSION PARAGRAPH ================= -->
+<div style="margin-top: 22px; padding: 16px 20px; background-color: #f8fafc; border-left: 4px solid #1e4e8c; border-radius: 4px; font-size: 12pt; line-height: 1.65; color: #0f172a; text-align: justify;">
+  <strong>Overall Conclusion:</strong> In this project, a complete and lightweight <strong>Student Management REST API</strong> was successfully designed, implemented, and tested using <strong>Spring Boot</strong> and Java 17[cite: 3, 6]. By following RESTful architectural principles and utilizing clean HTTP methods (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>) alongside proper HTTP status codes (<code>200</code>, <code>201</code>, <code>404</code>, <code>409</code>), the system reliably handles core CRUD operations in memory via a <code>LinkedHashMap</code>[cite: 6]. All endpoints were thoroughly verified using Postman with structured JSON requests and responses[cite: 6]. Overall, this work establishes a solid foundation for enterprise backend development and can be seamlessly extended in the future with persistent relational databases (MySQL/Spring Data JPA), input validation, and role-based Spring Security[cite: 6].
+</div>
+    </section>
+
+    <div class="foot"><span>Student Management REST API Using Spring Boot · ICT 3107 &amp; ICT 3108</span><span>Most. Roksana Akter · Page 3 of 3</span></div>
+  </article>
+</div>
+
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.shot'));
+  var active = null;
+
+  function setImage(box, file) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      box.querySelector('img').src = reader.result;
+      box.classList.add('filled');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  boxes.forEach(function (box) {
+    var input = box.querySelector('input');
+    input.addEventListener('change', function () {
+      setImage(box, input.files && input.files[0]);
+      input.value = '';
+    });
+    box.addEventListener('focus', function () { active = box; });
+    box.addEventListener('click', function () { active = box; });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+    });
+    box.addEventListener('dragover', function (e) { e.preventDefault(); });
+    box.addEventListener('drop', function (e) {
+      e.preventDefault();
+      setImage(box, e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+    box.querySelector('.clr').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      box.querySelector('img').removeAttribute('src');
+      box.classList.remove('filled');
+    });
+  });
+
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image/') === 0) {
+        var target = active || boxes.filter(function (b) { return !b.classList.contains('filled'); })[0] || boxes[0];
+        setImage(target, items[i].getAsFile());
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+})();
+</script>
+<style>
+  @media screen, print {
+    /* ১. পেজ-লক মুক্ত করা ও ফন্ট সাইজ ১২pt রাখা */
+    html, body, main, section, article, .page, .sheet {
+      position: static !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      box-shadow: none !important;
+    }
+    body, p, li, td, th, span, div {
+      font-size: 12pt !important;
+      line-height: 1.55 !important;
+    }
+
+    /* ২. ডায়াগ্রামগুলোর গ্রিড ভেঙে ১-কলামে বড় করা */
+    div:has(> figure svg),
+    div:has(> div > svg) {
+      display: block !important;
+      width: 100% !important;
+    }
+
+    /* ৩. প্রতিটি ডায়াগ্রাম বক্সকে পূর্ণ প্রস্থে বড় করা এবং আলাদা পৃষ্ঠায় নেওয়া */
+    figure:has(svg),
+    div:has(> svg) {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 25px 0 !important;
+      padding: 15px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+      break-after: page !important;
+      page-break-after: always !important;
+    }
+    svg {
+      display: block !important;
+      width: 100% !important;
+      max-width: 680px !important;
+      height: auto !important;
+      margin: 0 auto !important;
+    }
+
+    /* ৪. আউটপুট স্ক্রিনশট বক্সের গ্রিড ভেঙে ১-কলামে বড় করা যাতে ১ পৃষ্ঠায় সর্বোচ্চ ২টি ধরে */
+    div:has(> figure img),
+    div:has(> div > img),
+    div:has(> [class*="shot"]) {
+      display: block !important;
+      width: 100% !important;
+    }
+    figure:has(img),
+    div:has(> img),
+    [class*="shot"] {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 360px !important;
+      margin-bottom: 24px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    img {
+      max-height: 350px !important;
+      width: auto !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      display: block !important;
+    }
+
+    /* ৫. শুধুমাত্র Conclusion-এর Learning outcomes ও Future scope (ul লিস্ট) উপরে-নিচে আনা */
+    div:has(> div > ul) {
+      display: block !important;
+      width: 100% !important;
+    }
+    div:has(> div > ul) > div {
+      width: 100% !important;
+      margin-bottom: 18px !important;
+    }
+
+    /* ৬. পুরনো ফিক্সড ফুটারের ওভারল্যাপ বন্ধ করা */
+    [class*="foot"], footer {
+      display: none !important;
+    }
+  }
+</style>

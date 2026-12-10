@@ -1,7 +1,7 @@
 # StudentManagement-REST-API
 
 
-**RESULTS:**
+**RESULTS:   API testing using Postman and screenshots**
 
 
 
